@@ -1,0 +1,7 @@
+for (const f of ['core','people','engine','push','story','more','health','seasons','routes','sagas','recover','letters','letterbox','moments']) require('../js/'+f+'.js');
+let n=0,seen=new Set();const show=process.argv[2];
+for(let seed=1;seed<=400;seed++)for(const k in TT.SAGAS){const S=TT.newGame({name:'Chris A',g:'m',co:'C',bg:'guide',seed});S.year=2032;S.hist=[1,2,3,4].map(i=>({y:2027+i,t:'ordinary',n:4,tops:2}));if(seed%2)S.mem.push({id:'x',name:'Ann Lee',first:'Ann',g:'f',k:'client',y:2031,kin:{name:'Bo',rel:'wife',g:'f'},story:['a','b','c'],why:[],lead:[],age:40,role:'Client',cause:'c',day:'d'});S.q=[];const p=TT.high()[seed%4];p.seasons=3;p.loy=30+seed%60;p.saga={k,ch:0,y:0,v:{}};if(k==='love')p.kin={rel:'mother',name:'Doma',g:'f',kids:0};
+ for(let g=0;g<9;g++){S.year++;S.q=[];TT.ask('saga',{p:p.id});const x=TT.prompt();if(!x)break;const i=Math.floor(Math.random()*x.opts.length);if(seed%5===0&&p.saga.v.s&&S.P[p.saga.v.s]&&!S.P[p.saga.v.s].dead&&g===2){S.phase='bc';S.day=20;TT.die(S.P[p.saga.v.s],'serac');S.q=[];TT.ask('saga',{p:p.id});TT.prompt();S.phase='off';}
+  const id=k+p.saga.ch+i;const r=TT.answer(Math.min(i,TT._pr.opts.length-1));n++;const all=[x.title,...x.text,...x.opts.map(o=>o.l),r].join(' | ');if(/undefined|NaN|\{|\}|  /.test(all))throw Error(id+' '+all);if(show&&!seen.has(id)){seen.add(id);console.log('#',id,all,'\n');}
+  if((p.life||[]).some(l=>/undefined|\{/.test(l.t))||(S.alum||[]).some(l=>/undefined|\{/.test(l.t)))throw Error('life '+id);if(p.gone||!S.P[p.id])break;}}
+console.log('chapters run',n);
