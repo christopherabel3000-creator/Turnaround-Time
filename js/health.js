@@ -84,29 +84,30 @@ PR.fit = d => { const S = S_(), p = PP(d.p); if (!p || p.dead || p.gone || !p.co
     { l: 'A few more easy days first', tag: 's', f: () => { p.okd = true; return F('{He} doesn\'t like it. {He} does it.', p); } },
     { l: 'Let ' + F('{him}', p) + ' go back now', tag: 'r', f: () => { const c = p.cond, g = p.grade, s = p.sub; TT.cure(p, true); p.fat = clamp(p.fat + 8); p.morale = clamp(p.morale + 7); if (R.p(risk ? .38 : .15)) p.back = { c, d: S.day + R.i(3, 6), g, s }; return F('{n} is up and dressed before you\'ve finished the sentence.', p); } },
     ...(cl ? [{ l: 'Clear ' + F('{him}', p) + ' to climb, but only as far as Camp 2 this year', f: () => { TT.cure(p, true); p.cap2 = true; p.done = true; p.trust = clamp(p.trust - 5); p.fever = clamp(p.fever - 20); TT.rep('safety', 1); return F('{He} takes it better than you feared. "Camp 2 is higher than anyone I know has ever been," {he} says.', p); } }] : [])] }; };
-TT.cure = (p, quiet) => { const nm = TT.cname(p), was = p.seen; if (p.poor && p.grade > 2) { p.fit = clamp(p.fit - 10); } Object.assign(p, { cond: null, sev: 0, treat: false, asked2: 0, dx: false, guess: null, sg: null, sub: null, tx: null, since: null, work: false, iso: false, fu: 0, worst: 0, okd: false, poor: false, sev0: null, seen: true }); if (was && !quiet) TT.log(F(`{n} has recovered from ${nm}.`, p)); };
+TT.cure = (p, quiet) => { const nm = TT.cname(p), was = p.seen; if (p.poor && p.grade > 2) { p.fit = clamp(p.fit - 10); } Object.assign(p, { cond: null, sev: 0, treat: false, asked2: 0, dx: false, guess: null, sg: null, sub: null, tx: null, since: null, work: false, iso: false, fu: 0, worst: 0, okd: false, poor: false, sev0: null, seen: true }); if (was && !quiet) TT.log(TT.fillMe(`{n} has recovered from ${nm}.`, p)); };
 
 // Called every evening for each person, after the basic changes in the engine
 TT.healthDay = p => { const S = S_(), rl = TT.rules(), h = TT.ALT[p.at] || 5364;
-  if (p.back && S.day >= p.back.d && !p.cond) { p.cond = p.back.c; p.sub = p.back.s; p.grade = p.back.g; p.sev = R.i(38, 58); p.dx = true; p.seen = true; p.back = null; TT.log(F('{n} went back too soon, and it has come back.', p)); TT.ask('ill', { p: p.id }); return; }
+  if (p.back && S.day >= p.back.d && !p.cond) { p.cond = p.back.c; p.sub = p.back.s; p.grade = p.back.g; p.sev = R.i(38, 58); p.dx = true; p.seen = true; p.back = null; TT.log(TT.fillMe('{n} went back too soon, and it has come back.', p)); TT.ask('ill', { p: p.id }); return; }
   if (!p.cond) { // the less common things
     const q = R.next(); if (q < .0016) O2(p, 'chest', 30, 55); else if (q < .0024) O2(p, 'tooth', 35, 60); else if (h > 5900 && q < .0024 + .005) O2(p, 'snowb', 30, 50); else if (q > .9988) O2(p, 'virus', 28, 48);
     if (p.cond && SURE.includes(p.cond)) { p.seen = true; TT.ask('ill', { p: p.id }); } return; }
   if (!p.since) p.since = S.day; p.worst = Math.max(p.worst || 0, p.sev);
   if (p.at === 'bc' && !p.low && !p.iso && (p.cond === 'virus' || p.cond === 'gut')) TT.inCamp().forEach(x => { if (!x.cond && x.id !== p.id && R.p((p.cond === 'virus' ? .017 : .008) * (TT.owns('shower') ? .7 : 1))) { O2(x, p.cond, 20, 42); } });
-  if (p.cond === 'cough' && p.sev > 66 && R.p(.12)) { p.cond = 'injury'; p.sub = 'two cracked ribs, from coughing'; p.grade = 2; p.sev = 46; p.seen = true; TT.log(F('{n} coughed so hard in the night that {he} cracked two ribs.', p)); TT.ask('ill', { p: p.id }); return; }
+  if (p.cond === 'cough' && p.sev > 66 && R.p(.12)) { p.cond = 'injury'; p.sub = 'two cracked ribs, from coughing'; p.grade = 2; p.sev = 46; p.seen = true; TT.log(TT.fillMe('{n} coughed so hard in the night that {he} cracked two ribs.', p)); TT.ask('ill', { p: p.id }); return; }
   if (p.cond === 'injury' && p.grade === 4 && p.at !== 'bc') p.sev = clamp(p.sev + 6);
   const mild = p.sev < 46 && !bad(p.cond) && !(p.grade > 2);
   // Staff who are ill come off the mountain without you having to ask, if that rule is on
   if (rl.sick === 'auto' && p.k === 'staff' && ['sherpa', 'sirdar', 'guide'].includes(p.role)) {
     if (!p.seen && R.p(.45)) { p.seen = true; TT.xp('medicine', .5); }
-    if (p.seen && p.at !== 'bc' && p.at !== 'lob') { const t = S.trips.find(t => t.id === p.trip), alone = t && t.ids.length && t.esc.filter(i => !PP(i).dead).length < 2; if (!alone) { if (down(p, true)) TT.log(F('{n} was ill at a higher camp and came straight down to rest, under your sick rule.', p)); else return; } } }
+    if (p.seen && p.at !== 'bc' && p.at !== 'lob') { const t = S.trips.find(t => t.id === p.trip), alone = t && t.ids.length && t.esc.filter(i => !PP(i).dead).length < 2; if (!alone) { if (down(p, true)) TT.log(TT.fillMe('{n} was ill at a higher camp and came straight down to rest, under your sick rule.', p)); else return; } } }
   if (!p.seen) return;
   if (!p.told2) { /* first time it is noticed */ }
   const auto = p.at === 'bc' && mild && (rl.minor === 'doctor' || rl.sick === 'auto' && p.k === 'staff');
-  if (auto) { if (!p.dx && R.p(.7)) p.dx = true; if (!p.tx) { p.tx = 'rest'; p.sev = clamp(p.sev - 5, 6); TT.log(F(`{n} has ${TT.cname(p)}, ${TT.SEV(p)}. {He} is resting at Base Camp${TT.has('doctor') ? ', and ' + TT.has('doctor').first + ' is looking after {him}' : ''}.`, p)); } }
+  if (auto) { if (!p.dx && R.p(.7)) p.dx = true; if (!p.tx) { p.tx = 'rest'; p.sev = clamp(p.sev - 5, 6); TT.log(TT.fillMe(`{n} has ${TT.cname(p)}, ${TT.SEV(p)}. {He} is resting at Base Camp${TT.has('doctor') ? ', and ' + TT.has('doctor').first + ' is looking after {him}' : ''}.`, p)); } }
   else if (!p.asked2 || p.fu && S.day >= p.fu || !p.fu && S.day - p.asked2 > 2) { if (!p.low && !S.q.some(q => q.d.p === p.id && q.id === 'ill')) { p.fu = 0; TT.ask('ill', { p: p.id }); } }
   if (p.at === 'bc' && !p.low && p.worst > 54 && p.sev < 24 && !p.okd && !p.trip) { p.okd = true; TT.ask('fit', { p: p.id }); } };
 const O2 = (p, c, a, b) => { p.cond = c; p.sev = R.i(a, b); p.seen = false; p.dx = false; p.guess = null; p.since = TT.S.day; };
+TT.healthKit = { apply, sat, down, fly, inj, LIKE, SIGNS };
 TT.patients = () => TT.people().filter(p => p.cond && p.seen);
 }

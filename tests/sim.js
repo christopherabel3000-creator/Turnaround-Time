@@ -1,4 +1,4 @@
-for (const f of ['core','people','engine','push','story','more','health','seasons','routes','sagas','recover','letters','letterbox','moments']) require('../js/'+f+'.js');
+for (const f of ['core','people','engine','push','story','more','health','seasons','routes','sagas','recover','self','letters','letterbox','moments']) require('../js/'+f+'.js');
 const N=+process.argv[2]||60, Y=+process.argv[3]||6;
 function run(mode,seed){
   const mid=mode==='mid',care=mode==='care'; const S0=TT.newGame({name:'Test',g:'f',co:'Co',bg:['guide','sherpa','doctor','business','officer'][seed%5],seed:seed*7919+13});

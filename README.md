@@ -14,7 +14,7 @@ The game saves after every step, in two places in the player's browser: localSto
 
 ## Files
 
-`js/` loads in this order: core, people, engine, push, story, more, health, seasons, routes, sagas, recover, letters, letterbox, moments, ui.
+`js/` loads in this order: core, people, engine, push, story, more, health, seasons, routes, sagas, recover, self, letters, letterbox, moments, ui.
 
 - `core` dates, places, weather and the random number generator
 - `people` clients, staff and their conversations
@@ -23,6 +23,7 @@ The game saves after every step, in two places in the player's browser: localSto
 - `story` deaths, decisions, events and the season report
 - `more`, `seasons`, `routes`, `health` extra events, kinds of year, treks, Lhotse and illness
 - `sagas`, `recover` long staff stories
+- `self` what happens when the player is ill or hurt
 - `letters`, `letterbox`, `moments` letters, and the moments they refer to
 - `ui` every screen, saving and How to play
 

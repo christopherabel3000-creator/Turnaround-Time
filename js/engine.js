@@ -185,13 +185,13 @@ const icefallDay = () => { // a serac collapse threatens whoever is inside
   if (!R.p(.013 * late * (S.pol.ice === 'late' ? 1.6 : 1) * (W.snow > 5 ? 1.5 : 1))) return;
   if (!inside.length) { TT.log('A serac came down in the Icefall this morning. None of your people were inside. You counted twice.'); return; }
   const hit = inside.filter(() => R.p(.13)); if (!hit.length) { TT.log(`A serac collapsed in the Icefall while ${TT.plural(inside.length, 'of your people was', 'of your people were')} inside. All answered the radio. The last one took four minutes.`); inside.forEach(p => { p.morale = clamp(p.morale - 5); TT.note(p, 'was in the Icefall when a serac collapsed nearby, and came through unhurt'); }); return; }
-  hit.forEach(p => { const r = R.next(); if (r < .42) TT.die(p, 'serac'); else { p.cond = 'injury'; p.sev = R.i(35, 75); p.seen = true; TT.note(p, 'was hurt when a serac collapsed in the Icefall'); TT.log(TT.fill('{n} was hit by ice when a serac collapsed in the Icefall. {He} is alive, and hurt.', p)); TT.bad(p, 'ice'); TT.ask('ill', { p: p.id }); } });
+  hit.forEach(p => { const r = R.next(); if (r < .42) TT.die(p, 'serac'); else { p.cond = 'injury'; p.sev = R.i(35, 75); p.seen = true; TT.note(p, 'was hurt when a serac collapsed in the Icefall'); TT.log(TT.fillMe('{n} was hit by ice when a serac collapsed in the Icefall. {He} is alive, and hurt.', p)); TT.bad(p, 'ice'); TT.ask('ill', { p: p.id }); } });
 };
 TT.accident = (p, k, dir) => {
   const S = TT.S, r = R.next(), dead = { ice: .2, cwm: .12, face: .27 }[k];
   if (r < dead) return TT.die(p, k === 'ice' ? 'crevasse' : k === 'cwm' ? 'crevasse2' : R.p(TT.yearType() === 'dry' ? .72 : .35) ? 'rockfall' : 'facefall');
-  if (r < dead + .3) { p.cond = 'injury'; p.sev = R.i(25, 65); p.seen = true; TT.note(p, 'was injured ' + (k === 'ice' ? 'in the Icefall' : k === 'cwm' ? 'in the Western Cwm' : 'on the Lhotse Face')); TT.log(TT.fill(k === 'ice' ? '{n} fell at a ladder crossing in the Icefall and was held by the rope, but {he} is hurt.' : k === 'cwm' ? '{n} broke through a snow bridge in the Western Cwm. The rope held, but {he} is hurt.' : '{n} was hit by falling ice on the Lhotse Face.', p)); TT.bad(p, k); TT.ask('ill', { p: p.id }); return; }
-  p.morale = clamp(p.morale - 7); TT.note(p, 'had a close call ' + (k === 'face' ? 'on the Lhotse Face' : 'in the Icefall')); TT.log(TT.fill(k === 'ice' ? 'A ladder shifted under {n} in the Icefall. The safety line did its job.' : k === 'cwm' ? '{n} went through a snow bridge to the waist and was hauled out, laughing a bit too much.' : '{n} slipped on the ice of the Lhotse Face and was held by one clip.', p));
+  if (r < dead + .3) { p.cond = 'injury'; p.sev = R.i(25, 65); p.seen = true; TT.note(p, 'was injured ' + (k === 'ice' ? 'in the Icefall' : k === 'cwm' ? 'in the Western Cwm' : 'on the Lhotse Face')); TT.log(TT.fillMe(k === 'ice' ? '{n} fell at a ladder crossing in the Icefall and was held by the rope, but {he} is hurt.' : k === 'cwm' ? '{n} broke through a snow bridge in the Western Cwm. The rope held, but {he} is hurt.' : '{n} was hit by falling ice on the Lhotse Face.', p)); TT.bad(p, k); TT.ask('ill', { p: p.id }); return; }
+  p.morale = clamp(p.morale - 7); TT.note(p, 'had a close call ' + (k === 'face' ? 'on the Lhotse Face' : 'in the Icefall')); TT.log(TT.fillMe(k === 'ice' ? 'A ladder shifted under {n} in the Icefall. The safety line did its job.' : k === 'cwm' ? '{n} went through a snow bridge to the waist and was hauled out, laughing a bit too much.' : '{n} slipped on the ice of the Lhotse Face and was held by one clip.', p));
 };
 const carries = () => {
   const S = TT.S, rt = S.route, n = TT.need(), k = S.stock, W = S.wx.W[S.day], cap = CAP[S.pol.pace]; if (S.day < rt.ice || S.paused > 0) { return; }
@@ -278,10 +278,10 @@ const health = p => {
     if (p.low) d -= 8; if (p.work) d += 7; p.sev += d; if (c === 'ams' && up && p.sev > 62) { p.cond = R.p(.55) ? 'hape' : 'hace'; p.sev = 42; p.seen = false; p.dx = false; p.guess = null; p.sg = null; p.fu = 0; p.asked2 = 0; TT.note(p, 'untreated altitude sickness worsened'); }
     if (p.sev <= 5) TT.cure(p);
     else if (p.sev >= 100) { if (c === 'hape' || c === 'hace') { TT.die(p, c); return; } p.sev = 95; }
-    if (!p.seen && p.cond) { const skill = (TT.owns('clinic') ? .14 : 0) + .22 + S.me.sk.medicine / 210 + (doc && p.at === 'bc' ? dmed / 220 : 0) + p.hon / 420 + p.sev / 220; if (R.p(skill) || p.sev > 62) { p.seen = true; TT.xp('medicine', 1.4); } else if (R.p(.6)) TT.log(TT.fill(R.pick(['{n} left most of dinner tonight.', '{n} was slow to answer when spoken to.', '{n} went to bed early and said {he} was fine.', 'Someone heard {n} coughing in the night. {He} said it was the dry air.', '{n} laughed a bit late at a joke.', '{n} sat down to put on {his} boots, and stayed sitting.', '{n} asked what day it was, twice.']), p)); }
+    if (!p.seen && p.cond) { const skill = (TT.owns('clinic') ? .14 : 0) + .22 + S.me.sk.medicine / 210 + (doc && p.at === 'bc' ? dmed / 220 : 0) + p.hon / 420 + p.sev / 220; if (R.p(skill) || p.sev > 62) { p.seen = true; TT.xp('medicine', 1.4); } else if (R.p(.6)) TT.log(TT.fillMe(R.pick(['{n} left most of dinner tonight.', '{n} was slow to answer when spoken to.', '{n} went to bed early and said {he} was fine.', 'Someone heard {n} coughing in the night. {He} said it was the dry air.', '{n} laughed a bit late at a joke.', '{n} sat down to put on {his} boots, and stayed sitting.', '{n} asked what day it was, twice.']), p)); }
   }
   TT.healthDay(p); if (p.dead || p.gone) return;
-  if (p.low > 0) { p.low--; if (!p.low) TT.log(TT.fill('{n} walks back up into Base Camp from the lower villages.', p)); }
+  if (p.low > 0) { p.low--; if (!p.low) TT.log(TT.fillMe('{n} walks back up into Base Camp from the lower villages.', p)); }
   if (p.fat > 78 && p.at !== 'bc') TT.note(p, `was close to exhausted at ${p.at === 'c4' ? 'the South Col' : TT.PLACES[p.at] ? TT.PLACES[p.at].n : 'camp'}`);
 };
 TT.evac = (p, why) => { const S = TT.S, d = TT.staff().includes(p); TT.leaveTrip(p); p.haul = null; p.home = true; p.gone = true; p.why = why; TT.pay(d ? 4500 : 2500, 'Rescue and medical'); };
@@ -297,13 +297,13 @@ TT.dayCore = skip => {
   if (D === r.top - 1 && TT.high().length) S.riv.forEach(x => x.rel = clamp(x.rel + 1));
   if (S.paused > 0) S.paused--; if (S.kitDue && D >= S.kitDue) { S.kitDue = 0; const k = TT.kit(); k.abx += 3; k.dex += 2; k.nif += 2; k.dia += 3; k.pain += 4; TT.log('The medical supplies you ordered have arrived.'); }
   carries(); trips(); icefallDay();
-  TT.people().concat(S.P.you.dead ? [] : [S.P.you]).forEach(p => { if (skip && skip.includes(p.id)) return; p.o2sleep = (p.at === 'c3' || p.at === 'c4') && S.trips.some(t => t.id === p.trip && t.type === 'push'); health(p); if (!p.dead) { p.know += .1; p.morale = clamp(p.morale + (64 + S.me.sk.lead * .08 + (TT.has('cook') ? 0 : -8) + (TT.owns('link') ? 5 : 0) + (TT.owns('lounge') ? 4 : 0) + (TT.owns('shower') ? 3 : 0) + (S.inv.food === 'best' ? 7 : S.inv.food === 'basic' ? -9 : 0) - p.morale) * .05 + (p.at === 'bc' ? 0 : -.6)); } });
+  TT.people().concat(S.P.you.dead || S.P.you.gone ? [] : [S.P.you]).forEach(p => { if (skip && skip.includes(p.id)) return; p.o2sleep = (p.at === 'c3' || p.at === 'c4') && S.trips.some(t => t.id === p.trip && t.type === 'push'); health(p); if (!p.dead) { p.know += .1; p.morale = clamp(p.morale + (64 + S.me.sk.lead * .08 + (TT.has('cook') ? 0 : -8) + (TT.owns('link') ? 5 : 0) + (TT.owns('lounge') ? 4 : 0) + (TT.owns('shower') ? 3 : 0) + (S.inv.food === 'best' ? 7 : S.inv.food === 'basic' ? -9 : 0) - p.morale) * .05 + (p.at === 'bc' ? 0 : -.6)); } });
   // others on the mountain
   const cr = TT.crowd(D); S.res.crowd += Math.round(cr * .85); if (R.p(.045 + cr / 900)) { S.res.other++; const cause = R.pick(['a fall on the Lhotse Face', 'exhaustion above the South Col', 'an avalanche in the Icefall', 'altitude sickness at Camp 3', 'a fall near the South Summit', 'a crevasse fall in the Icefall'].filter((_, i) => D >= r.col || i === 2 || i === 5)); TT.log(`News on the radio: a climber from another team has died. The cause is given as ${cause}. Base Camp is quiet tonight.`); TT.mood(-2); }
   if (cr > 40) TT.log(`About ${Math.round(cr / 10) * 10} people from all teams went for the summit today.`);
   if (!S.evPlan) TT.planEvents(); if (S.evPlan.length && D >= S.evPlan[0] && S.q.length < 2) { S.evPlan.shift(); const e = TT.pickEvent('bc'); if (e) TT.ask('event', e); } TT.sagaDay();
   if (TT.yearType() === 'closed' && !S.sn.shut && D >= S.sn.day) { TT.closeMountain(); return; }
-  S.time = S.P.you.trip || S.P.you.gone ? 0 : TT.hours();
+  S.time = TT.myHours();
   evening();
 };
 const evening = () => { const S = TT.S, D = S.day, f = TT.forecast(D + 1, D);

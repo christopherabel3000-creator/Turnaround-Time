@@ -1,4 +1,4 @@
-for (const f of ['core','people','engine','push','story','more','health','seasons','routes','sagas','recover','letters','letterbox','moments']) require('../js/'+f+'.js');
+for (const f of ['core','people','engine','push','story','more','health','seasons','routes','sagas','recover','self','letters','letterbox','moments']) require('../js/'+f+'.js');
 let show=process.argv[2],seen=new Set(),n=0,end={},outc={};const bad=t=>/undefined|NaN|\{|\}|  /.test(t);
 const go=(S,p,c)=>{const t=TT.prompt();if(!t)return false;const i=Math.floor(Math.random()*t.opts.length),id=S.q[0].id+(S.q[0].d.c??'')+p.rec.k+(p.rec.o||'')+i;const r=TT.answer(i);n++;const all=[t.title,...t.text,...t.opts.map(o=>o.l),r].join(' | ');if(bad(all))throw Error(all);if(show&&!seen.has(id)){seen.add(id);console.log('#',id,all,'\n');}return true};
 for(let seed=1;seed<=3000;seed++){const S=TT.newGame({name:'Chris A',g:'m',co:'C',bg:'guide',seed});S.year=2032;S.hist=[1,2,3,4].map(i=>({y:2027+i,t:'ordinary',n:4,tops:2}));S.q=[];const p=TT.high()[0];p.seasons=3;p.loy=35+seed%60;
