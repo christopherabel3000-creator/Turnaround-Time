@@ -89,3 +89,14 @@ Object.assign(EV, {
 const pick0 = TT.pickEvent; TT.pickEvent = w => { const S = S_(); if (w === 'bc') { const k = Object.keys(EV).find(k => EV[k].sn && EV[k].sn === ty() && EV[k].c() && !(S.seenEv[k] && S.year - Math.floor(S.seenEv[k] / 100) < 3)); if (k) { S.seenEv[k] = S.year * 100 + S.day; return { e: k }; } } return pick0(w); };
 ['ropes', 'dates'].forEach(k => { const c = EV[k].c; EV[k].c = () => c() && !(S_().deal && S_().deal[k]); });
 }
+
+// Calling a group back can be undone until they start down, and a group resting at Camp 2 on the way home can be sent up again
+{
+const upAgain = t => TT.PLANS[t.type].days.findIndex(x => x === 'c3' || x === 'c2t');
+TT.callBack = t => { t.was = t.order; t.order = 'down'; };
+TT.canUndo = t => { const ps = TT.tripPeople(t); if (!ps.length || t.done || TT.S.push && TT.S.push.t === t.id) return ''; if (t.order === 'down' && !t.abandoned) return 'stay'; return t.abandoned && ps[0].at === 'c2' && upAgain(t) > 0 && !ps.some(p => p.cond && p.seen) && TT.S.day < TT.S.route.end - 5 ? 'up' : ''; };
+TT.undoBack = t => { const S = TT.S, k = TT.canUndo(t); if (!k) return ''; const o = t.was; t.was = null;
+  if (k === 'up') { t.abandoned = false; t.i = upAgain(t); t.order = 'go'; t.c2w = 0; if (t.type === 'push') TT.ask('pushday', { t: t.id }); return 'You radio Camp 2. There\'s a pause, and some laughter, and then the sound of people unpacking.'; }
+  t.order = o && o !== 'down' ? o : t.hold ? 'wait' : 'go'; if (t.type === 'push' && t.i > 0 && !t.hold) { if (TT.PLANS.push.days[t.i] === 'SUM') { if (TT.tripPeople(t)[0].at === 'c4') TT.ask('launch', { t: t.id }); } else TT.ask('pushday', { t: t.id }); }
+  return 'You radio up again. "Sorry. Forget that. Stay where you are." They hadn\'t started down.'; };
+}
