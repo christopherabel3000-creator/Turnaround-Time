@@ -92,7 +92,7 @@ PR.launch = d => { const S = TT.S, t = S.trips.find(t => t.id === d.t); if (!t |
 
 // Summit-day decisions
 const C = d => TT.findC(d.c), T = c => `${TT.cline(c)}`;
-const info = c => { const o = TT.o2h(c), up = TT.eta(c), dn = TT.downFrom(c); return `At this pace the summit is about ${up < 1.2 ? 'an hour' : Math.round(up) + ' hours'} away. Getting back to ${TT.base()} from here would take about ${dn < 1.2 ? 'an hour' : Math.round(dn) + ' hours'}. Oxygen left: about ${o < 1.5 ? 'an hour' : Math.round(o) + ' hours'}.`; };
+const info = c => { if (TT.S.push && TT.S.push.nt && c.k === 'client') return TT.ntInfo(c); const o = TT.o2h(c), up = TT.eta(c), dn = TT.downFrom(c); return `At this pace the summit is about ${up < 1.2 ? 'an hour' : Math.round(up) + ' hours'} away. Getting back to ${TT.base()} from here would take about ${dn < 1.2 ? 'an hour' : Math.round(dn) + ' hours'}. Oxygen left: about ${o < 1.5 ? 'an hour' : Math.round(o) + ' hours'}.`; };
 const live = d => TT.S.push && C(d) && TT.active(C(d));
 const lead = c => { const x = TT.partners(c)[0]; return x && x.k !== 'you' ? PP(x.id) : null; };
 PR.turn = d => { if (!live(d) || C(d).dir < 0) return null; const S = TT.S, c = C(d), p = PP(c.id); return { title: `Turnaround time for ${p.first}`, text: [`It's ${TT.clock(S.push.h)}, and you set the turnaround for ${TT.clock(S.push.turn)}. ${T(c)}`, info(c), p.expect ? F('You talked about this moment at Base Camp. {He} agreed to it.', p) : ''].filter(Boolean), opts: [{ l: `Turn ${p.first} round`, tag: 's', f: () => TT.turnBack(c) }, { l: 'Allow one more hour', tag: 'r', f: () => { TT.flag(p, 'ignored'); TT.note(p, `was allowed to go on past the turnaround time, at ${TT.clock(S.push.h)}`); return F('"One hour," you say. "Thank you," says {n}.', p); } }] }; };
@@ -169,7 +169,7 @@ const loseO2 = n => { const k = TT.S.stock; const a = Math.min(n, k.o2c2); k.o2c
 TT.pickEvent = w => { const S = TT.S, now = S.year * 100 + S.day; const pool = R.shuffle(Object.keys(EV).filter(k => EV[k].w === w && (!S.seenEv[k] || now - S.seenEv[k] > (w === 'trek' ? 60 : 34)) && (!EV[k].c || EV[k].c()))); for (const k of pool) { const d = { e: k }; if (EV[k].who) { const p = EV[k].who(); if (!p) continue; d.p = p.id; } S.seenEv[k] = now; return d; } return null; };
 
 // Resolve the prompt at the front of the queue.
-TT.prompt = () => { const S = TT.S; while (S.q.length) { const q = S.q[0]; const x = PR[q.id](q.d); if (x) { TT._pr = x; return x; } S.q.shift(); } if (!S.push && S.after != null) { const m = S.after; S.after = null; S.q.push({ id: 'carryon', d: { m } }); return TT.prompt(); } return null; };
+TT.prompt = () => { const S = TT.S; while (S.q.length) { const q = S.q[0], now = S.rng, again = q.r != null; if (again) S.rng = q.r; else q.r = now; const x = PR[q.id](q.d); if (again) S.rng = now; if (x) { TT._pr = x; return x; } S.q.shift(); } if (!S.push && S.after != null) { const m = S.after; S.after = null; S.q.push({ id: 'carryon', d: { m } }); return TT.prompt(); } return null; };
 TT.answer = (i, form) => { const S = TT.S, x = TT._pr; S.q.shift(); const before = S.q.slice(); S.q = []; const r = x.opts[i].f(form); S.q = S.q.concat(before); return r; };
 
 // ---------- End of season

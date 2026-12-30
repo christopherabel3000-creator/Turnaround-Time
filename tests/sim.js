@@ -1,4 +1,4 @@
-for (const f of ['core','people','engine','push','story','more','health','seasons','routes','sagas','recover','self','letters','letterbox','moments']) require('../js/'+f+'.js');
+for (const f of ['core','people','engine','push','story','more','health','seasons','routes','sagas','recover','self','letters','letterbox','moments','night']) require('../js/'+f+'.js');
 const N=+process.argv[2]||60, Y=+process.argv[3]||6;
 function run(mode,seed){
   const mid=mode==='mid',care=mode==='care'; const S0=TT.newGame({name:'Test',g:'f',co:'Co',bg:['guide','sherpa','doctor','business','officer'][seed%5],seed:seed*7919+13});
@@ -7,13 +7,13 @@ function run(mode,seed){
   const answer=()=>{let g=0;while(true){const pr=TT.prompt();if(!pr)return;if(++g>400)throw Error('loop '+pr.title);const id=S().q[0].id;out.prompts[id]=(out.prompts[id]||0)+1;
     if(id==='event'){const e=S().q[0].d.e;(out.ev=out.ev||[]).push([S().year,e]);if(e==='avalanche'&&!TT.inCamp().some(p=>p.k==='client'))throw Error('avalanche no clients');}const o=pr.opts;let i=-1,form; if(/\{|undefined|NaN/.test(pr.title+JSON.stringify(pr.text)+JSON.stringify(pr.lists||'')+JSON.stringify(pr.death?pr.death.story.concat(pr.death.lead,pr.death.why):'')+o.map(x=>x.l).join()))throw Error('bad text '+id+JSON.stringify([pr.title,pr.text,pr.lists,pr.death,o.map(x=>x.l)]));
     if(id==='launch'&&o.some(x=>x.tag==='launch')){const f=TT.forecast(S().day+1,S().day);const t=S().trips.find(t=>t.id===S().q[0].d.t);const sick=o.findIndex(x=>x.l.startsWith('Send '));
-      if(false);else if(care&&sick>=0)i=sick;else if(!care&&!mid||f.w<(mid?31:27)&&f.snow!=='heavy snow'){i=o.findIndex(x=>x.tag==='launch');form={hour:care?'19.5':mid?'21':'24',turn:care?'35':mid?'36':'38',flow:care||mid?'3':'2'};}else i=(t.waited||0)<1?o.findIndex(x=>x.tag==='wait'):o.findIndex(x=>x.tag==='down');}
+      if(false);else if(care&&sick>=0)i=sick;else if(!care&&!mid||f.w<(mid?31:27)&&f.snow!=='heavy snow'){i=o.findIndex(x=>x.tag==='launch');form={wl:care?'30':mid?'35':'40',hour:care?'20':mid?'21':'24',turn:care?'35':mid?'36':'38',flow:care||mid?'3':'2'};}else i=(t.waited||0)<1?o.findIndex(x=>x.tag==='wait'):o.findIndex(x=>x.tag==='down');}
     else if(id==='pushday'){const t=S().trips.find(t=>t.id===S().q[0].d.t);const rem=TT.PLANS.push.days.slice(t.i).indexOf('SUM')+1;const f=TT.forecast(S().day+rem,S().day);const sick=o.findIndex(x=>x.l.startsWith('Send '));
       if(care&&sick>=0)i=sick;else i=o.findIndex(x=>x.tag===(!care&&!mid||f.w<(mid?33:30)?'go':(t.waited||0)<4&&S().day+rem<54?'wait':'down'));}
     else if(id==='lhotse'){i=o.findIndex(x=>x.tag==='go');if(i<0)i=o.findIndex(x=>x.tag==='rest');if(i<0)i=o.findIndex(x=>x.tag===(care?'s':'r'));if(i<0)i=o.length-1;const k=o[i].tag;out.lh=out.lh||{};out.lh[k]=(out.lh[k]||0)+1;}
     else if(id==='alone'){i=process.env.SOLO?1:0;if(i)S()._solo=[S().me.summits,S().mem.length];}
     else{i=o.findIndex(x=>x.tag===(care||mid&&Math.random()<.7?'s':'r'));}
-    if(i<0)i=Math.floor(Math.random()*o.length);const r=TT.answer(i,form);if(r&&/\{|undefined|NaN/.test(r))throw Error('bad result '+id+' '+r);
+    if(i<0)i=S().push||id==='tent'?0:Math.floor(Math.random()*o.length);const r=TT.answer(i,form);if(r&&/\{|undefined|NaN/.test(r))throw Error('bad result '+id+' '+r);
     if(S().phase==='over')return;}};
   for(let y=0;y<Y;y++){ if(S().phase==='over')break;
     const lv=care?'full':'essential',price=care?64000:mid?54000:47000;
@@ -54,5 +54,5 @@ for(const mode of ['care','mid','reck']){const a=[];for(let i=1;i<=N;i++)a.push(
  const p=a.flatMap(x=>x.push).flat(),t=p.filter(x=>x.top);const av=(z,k)=>(z.reduce((q,x)=>q+x[k],0)/z.length).toFixed(1);console.log('climbs',p.length,'topped',t.length,'uphrs',av(t,'top'),'totalhrs',av(t,'tot'),'en',av(t,'en'),'cold',av(t,'cold'),'o2',av(t,'o2'));
  const e={};a.forEach(x=>x.end&&(e[x.end.slice(0,60)]=(e[x.end.slice(0,60)]||0)+1));console.log(e);const pr={};a.forEach(x=>Object.entries(x.prompts).forEach(([k,v])=>pr[k]=(pr[k]||0)+v));console.log(JSON.stringify(pr));}
 
-{const a=[];for(let i=1;i<=30;i++)a.push(run('care',i+500));let rep=0,tot=0,ss=0;a.forEach(o=>{const l={};ss+=o.years.length;(o.ev||[]).forEach(([y,e])=>{tot++;if(l[e]&&y-l[e]<4)rep++;l[e]=y});});console.log('events/season',(tot/ss).toFixed(1),'repeats within 4 years',rep,'distinct in one 8-season career',new Set(a[0].ev.map(x=>x[1])).size,'of',a[0].ev.length);}
+{const a=[];for(let i=1;i<=30;i++)a.push(run('care',i+500));let rep=0,tot=0,ss=0;a.forEach(o=>{const l={};ss+=o.years.length;(o.ev||[]).forEach(([y,e])=>{tot++;if(l[e]&&y-l[e]<4)rep++;l[e]=y});});console.log('events/season',(tot/ss).toFixed(1),'repeats within 4 years',rep,'distinct in one 8-season career',new Set((a[0].ev||[]).map(x=>x[1])).size,'of',(a[0].ev||[]).length);}
 {const by={};for(const m of ['care','mid'])for(let i=1;i<=140;i++)for(const y of run(m,i+900).years){const k=m+' '+y.t;const b=by[k]=by[k]||{s:0,n:0,t:0,d:0,net:0};b.s++;b.n+=y.n;b.t+=y.tops;b.d+=y.dead;b.net+=y.net}Object.entries(by).sort().forEach(([k,b])=>console.log(k.padEnd(16),'seasons',b.s,'summit',(b.t/b.n).toFixed(2),'deaths',(b.d/b.s).toFixed(2),'net',Math.round(b.net/b.s/1000)+'k'));}

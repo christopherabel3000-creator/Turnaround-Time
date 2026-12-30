@@ -14,7 +14,7 @@ The game saves after every step, in two places in the player's browser: localSto
 
 ## Files
 
-`js/` loads in this order: core, people, engine, push, story, more, health, seasons, routes, sagas, recover, self, letters, letterbox, moments, ui.
+`js/` loads in this order: core, people, engine, push, story, more, health, seasons, routes, sagas, recover, self, letters, letterbox, moments, night, ui.
 
 - `core` dates, places, weather and the random number generator
 - `people` clients, staff and their conversations
@@ -25,6 +25,7 @@ The game saves after every step, in two places in the player's browser: localSto
 - `sagas`, `recover` long staff stories
 - `self` what happens when the player is ill or hurt
 - `letters`, `letterbox`, `moments` letters, and the moments they refer to
+- `night` the long summit night on Everest: weather shapes, radio reports, the Balcony and South Summit, the way down, the debrief. It changes a push only when `S.push.nt` exists, so older saves and Lhotse keep the plain rules in `push`
 - `ui` every screen, saving and How to play
 
 `tests/` holds the simulation and browser tests.

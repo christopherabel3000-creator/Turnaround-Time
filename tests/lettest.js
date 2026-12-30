@@ -1,4 +1,4 @@
-for (const f of ['core','people','engine','push','story','more','health','seasons','routes','sagas','recover','self','letters','letterbox','moments']) require('../js/'+f+'.js');
+for (const f of ['core','people','engine','push','story','more','health','seasons','routes','sagas','recover','self','letters','letterbox','moments','night']) require('../js/'+f+'.js');
 const show=process.argv[2],shown=new Set();let n=0,opt=0;const cov={};
 const real=TT.fill;let unk=new Set();const ok=new Set('n full he He him his His hers himself kinm kinn kinr kidn par par2 when pn pr Pr pshe pher phis load'.split(' '));
 TT.fill=(t,p)=>{(String(t).match(/\{(\w+)\}/g)||[]).forEach(x=>{if(!ok.has(x.slice(1,-1)))unk.add(x+' in '+String(t).slice(0,60))});return real(t,p)};
